@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <title>tita</title>
+    <link rel="stylesheet" href="css/bootstrap.css">
+    <link rel="stylesheet" href="css/bootstrap.js">
+</head>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            color: #0d0e0e;
+        }
+        
+       .container{
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-position: no-repeat;
+
+
+       }
+
+       .btn-primary{
+        background-color: #e3e3e3;
+        border: none;
+        color: #0d0e0e;
+     border: #0d0e0e solid 1px;
+       }
+    </style>
+<body>
+    <div class=" container ">
+    <form class="w-50 m-auto p-4 rounded-3 shadow-lg" style="background-color: #c3cdd3;">
+        <h3 class="text-center mb-4">Form</h3>
+
+        <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input type="text" id="name" class="form-control" placeholder="Enter name">
+        </div>
+          <div class="mb-3">
+            
+            <input type="text" id="gender" class="form-control" placeholder="Seclect gender">`
+        </div>
+
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" class="form-control" placeholder="Enter email">
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" class="form-control" placeholder="Enter password">
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="remember">
+            <label for="remember" class="form-check-label">Remember me</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">register</button>
+    </form>
+</div>
+    
+</body>
+</html>

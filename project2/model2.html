@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;700&display=swap');
+        * { font-family: "Kantumruy Pro", sans-serif; }
+        .product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 50%; border: 2px solid #eee; }
+        .table thead { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 px-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold">បញ្ជីផលិតផល</h3>
+            <button type="button" onclick="openAddModal()" class="btn btn-info text-black fw-bold">បន្ថែមផលិតផល</button>
+        </div>
+_
+        <div class="modal fade" id="productModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalTitle">បន្ថែមផលិតផល</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editRowIndex">
+                        <div class="mb-3">
+                            <label class="form-label">ឈ្មោះផលិតផល</label>
+                            <input id="proNameInput" class="form-control" type="text" placeholder="បញ្ចូលឈ្មោះផលិតផល">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">តម្លៃ ($)</label>
+                                <input id="proPriceInput" class="form-control" type="text" placeholder="ឧទាហរណ៍: 25$">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ចំនួនក្នុងស្តុក</label>
+                                <input id="proStockInput" class="form-control" type="number" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ស្ថានភាព</label>
+                            <select id="proStatusInput" class="form-select">
+                                <option value="មានក្នុងស្តុក">មានក្នុងស្តុក</option>
+                                <option value="អស់ពីស្តុក">អស់ពីស្តុក</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">បិទ</button>
+                        <button type="button" id="saveBtn" onclick="handleSave()" class="btn btn-primary">រក្សាទុក</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="viewModal" tabindex="-1">
+            <div class="modal-dialog modal-sm modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center py-4">
+                        <img id="viewImg" src="https://i.pinimg.com/736x/bd/67/1d/bd671d7e8f9160dcc732354e4e5575f8.jpg" class="product-img mb-3" style="width: 100px; height: 100px;">
+                        <h4 id="viewName" class="fw-bold"></h4>
+                        <p id="viewCode" class="text-muted mb-1"></p>
+                        <hr>
+                        <div class="d-flex justify-content-between px-3">
+                            <span>តម្លៃ:</span> <strong id="viewPrice"></strong>
+                        </div>
+                        <div class="d-flex justify-content-between px-3">
+                            <span>ស្តុក:</span> <strong id="viewStock"></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <table class="table table-bordered align-middle text-center" id="productTable">
+            <thead>
+                <tr>
+                    <th>Pro-Code</th>
+                    <th>Pro-Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Image</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>0001</td>
+                    <td>plus</td>
+                    <td>25$</td>
+                    <td>10</td>
+                    <td>មានក្នុងស្តុក</td>
+                    <td>16-03-2026</td>
+                    <td><img src="https://i.pinimg.com/736x/1d/0b/d1/1d0bd1cb73bd0a3635c397e5311b9857.jpg" class="product-img"></td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="viewRow(this)">View</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteRow(this)">Delete</button>
+                        <button class="btn btn-primary btn-sm" onclick="editRow(this)">Edit</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const productModal = new bootstrap.Modal(document.getElementById('productModal'));
+        const viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+        const tableBody = document.querySelector('#productTable tbody');
+
+        function openAddModal() {
+            document.getElementById('modalTitle').innerText = "បន្ថែមផលិតផល";
+            document.getElementById('proNameInput').value = "";
+            document.getElementById('proPriceInput').value = "";
+            document.getElementById('proStockInput').value = "";
+            document.getElementById('proStatusInput').value = "មានក្នុងស្តុក";
+            document.getElementById('editRowIndex').value = "-1";
+            productModal.show();
+        }
+
+        function handleSave() {
+            const name = document.getElementById('proNameInput').value;
+            const price = document.getElementById('proPriceInput').value || "0$";
+            const stock = document.getElementById('proStockInput').value || "0";
+            const status = document.getElementById('proStatusInput').value;
+            const editIndex = document.getElementById('editRowIndex').value;
+
+            if (!name) return alert("សូមបញ្ចូលឈ្មោះផលិតផល!");
+
+            if (editIndex === "-1") {
+                const nextCode = (tableBody.rows.length + 1).toString().padStart(4, '0');
+                const now = new Date();
+                const dateStr = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth()+1).padStart(2, '0')}-${now.getFullYear()}`;
+                
+                const newRow = tableBody.insertRow();
+                newRow.innerHTML = `
+                    <td>${nextCode}</td>
+                    <td>${name}</td>
+                    <td>${price}</td>
+                    <td>${stock}</td>
+                    <td>${status}</td>
+                    <td>${dateStr}</td>
+                    <td><img src="https://i.pinimg.com/736x/b4/50/e6/b450e6b1dff1e1a53d13e88c19148ac6.jpg" class="product-img"></td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="viewRow(this)">View</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteRow(this)">Delete</button>
+                        <button class="btn btn-primary btn-sm" onclick="editRow(this)">Edit</button>
+                    </td>
+                `;
+            } else {
+                const row = tableBody.rows[editIndex];
+                row.cells[1].innerText = name;
+                row.cells[2].innerText = price;
+                row.cells[3].innerText = stock;
+                row.cells[4].innerText = status;
+            }
+            productModal.hide();
+        }
+
+        function deleteRow(btn) {
+            if(confirm("តើអ្នកចង់លុបផលិតផលនេះមែនទេ?")) btn.closest('tr').remove();
+        }
+
+        function viewRow(btn) {
+            const row = btn.closest('tr');
+            document.getElementById('viewName').innerText = row.cells[1].innerText;
+            document.getElementById('viewCode').innerText = "Code: " + row.cells[0].innerText;
+            document.getElementById('viewPrice').innerText = row.cells[2].innerText;
+            document.getElementById('viewStock').innerText = row.cells[3].innerText;
+            document.getElementById('viewImg').src = row.cells[6].querySelector('img').src;
+            viewModal.show();
+        }
+
+        function editRow(btn) {
+            const row = btn.closest('tr');
+            document.getElementById('modalTitle').innerText = "កែប្រែផលិតផល";
+            document.getElementById('proNameInput').value = row.cells[1].innerText;
+            document.getElementById('proPriceInput').value = row.cells[2].innerText;
+            document.getElementById('proStockInput').value = row.cells[3].innerText;
+            document.getElementById('proStatusInput').value = row.cells[4].innerText;
+            document.getElementById('editRowIndex').value = row.rowIndex - 1;
+            productModal.show();
+        }
+    </script>
+</body>
+</html>
